@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021, 2023 Christoph Läubrich and others.
+ * Copyright (c) 2021, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -21,12 +21,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+import javax.annotation.PreDestroy;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
 import org.codehaus.plexus.logging.Logger;
-import org.codehaus.plexus.personality.plexus.lifecycle.phase.Disposable;
 import org.eclipse.tycho.core.TychoProjectManager;
 import org.eclipse.tycho.model.classpath.ClasspathParser;
 import org.eclipse.tycho.model.classpath.ProjectClasspathEntry;
@@ -34,7 +34,7 @@ import org.eclipse.tycho.model.project.EclipseProject;
 
 @Named
 @Singleton
-public class DefaultClasspathReader implements ClasspathReader, Disposable {
+public class DefaultClasspathReader implements ClasspathReader {
 
     private Map<String, Collection<ProjectClasspathEntry>> cache = new ConcurrentHashMap<>();
 
@@ -44,7 +44,7 @@ public class DefaultClasspathReader implements ClasspathReader, Disposable {
     @Inject
     TychoProjectManager projectManager;
 
-    @Override
+    @PreDestroy
     public void dispose() {
         cache.clear();
     }
@@ -55,7 +55,7 @@ public class DefaultClasspathReader implements ClasspathReader, Disposable {
         Path resolvedClasspath = eclipseProject.map(project -> project.getFile(ClasspathParser.CLASSPATH_FILENAME))
                 .orElse(basedir.toPath().resolve(ClasspathParser.CLASSPATH_FILENAME));
 
-        return cache.computeIfAbsent(resolvedClasspath.normalize().toString(), f -> {
+        return cache.computeIfAbsent(resolvedClasspath.normalize().toString(), _ -> {
             File resolvedClasspathFile = resolvedClasspath.toFile();
             try {
                 if (eclipseProject.isPresent()) {

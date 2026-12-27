@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2025 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -23,9 +23,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
+
 import org.apache.maven.model.Repository;
-import org.codehaus.plexus.component.annotations.Component;
-import org.codehaus.plexus.component.annotations.Requirement;
 import org.codehaus.plexus.logging.Logger;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.equinox.internal.p2.artifact.repository.simple.SimpleArtifactRepository;
@@ -58,20 +60,21 @@ import org.eclipse.tycho.p2maven.LoggerProgressMonitor;
 /**
  * Allows unique access to P2 repositories from maven
  */
-@Component(role = P2RepositoryManager.class)
+@Named
+@Singleton
 public class P2RepositoryManager {
 	private static final String PROPERTY_KEY = "eclipse.p2.maxDownloadAttempts";
 
-	@Requirement
+	@Inject
 	MavenPropertyHelper propertyHelper;
 
-	@Requirement
+	@Inject
 	IRepositoryIdManager repositoryIdManager;
 
-	@Requirement
+	@Inject
 	IProvisioningAgent agent;
 
-	@Requirement
+	@Inject
 	Logger logger;
 
 	/**
@@ -132,7 +135,7 @@ public class P2RepositoryManager {
 			throws ProvisionException {
 		IArtifactRepository mirror = createLocalArtifactRepository(targetLocation, repository.getName(),
 				repository.getProperties());
-		IStatus result = mirror.executeBatch(m -> {
+		IStatus result = mirror.executeBatch(_ -> {
 			// Copy artifacts to modifiable output repository
 			repository.query(ArtifactKeyQuery.ALL_KEYS, null).stream().map(a -> repository.getArtifactDescriptors(a))
 					.forEach(a -> mirror.addDescriptors(a, null));
@@ -201,7 +204,7 @@ public class P2RepositoryManager {
 			throws ProvisionException {
 		IMetadataRepository mirror = createLocalMetadataRepository(targetLocation, repository.getName(),
 				repository.getProperties());
-		IStatus result = mirror.executeBatch(m -> {
+		IStatus result = mirror.executeBatch(_ -> {
 			// Copy units to modifiable output repository
 			repository.query(QueryUtil.ALL_UNITS, null).stream().map(List::of).forEach(mirror::addInstallableUnits);
 		}, null);

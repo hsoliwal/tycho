@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2015, 2019 SAP SE and others.
+ * Copyright (c) 2015, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +26,7 @@ public class TychoPomlessITest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testPomlessBuildExtension() throws Exception {
-		Verifier verifier = getVerifier("extra/testpomless", false);
+		Verifier verifier = getVerifier("extra/testpomless", true);
 		verifier.executeGoals(asList("clean", "verify"));
 		verifier.verifyErrorFreeLog();
 		// sanity check pom-less if bundle, test bundle and feature have been built
@@ -46,7 +46,7 @@ public class TychoPomlessITest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testPomlessFlatBuildExtension() throws Exception {
-		Verifier verifier = getVerifier("extra/testpomless-flat", false);
+		Verifier verifier = getVerifier("extra/testpomless-flat", true);
 		verifier.addCliOption("-f");
 		verifier.addCliOption("aggregate/pom.xml");
 		verifier.executeGoals(asList("clean", "verify"));
@@ -57,8 +57,21 @@ public class TychoPomlessITest extends AbstractTychoIntegrationTest {
 	}
 
 	@Test
+	public void testPomlessNestedBuildExtension() throws Exception {
+		// modules are nested deeper than the default parent lookup ('..') can resolve,
+		// the parent is given as an absolute path in .mvn/maven.config instead
+		Verifier verifier = getVerifier("extra/testpomless-nested", true);
+		verifier.executeGoals(asList("clean", "verify"));
+		verifier.verifyErrorFreeLog();
+		File baseDir = new File(verifier.getBasedir());
+		assertIsFile(new File(baseDir, "submodule-a/bundle1/target/pomless.bundle-0.1.0-SNAPSHOT.jar"));
+		assertIsFile(new File(baseDir, "submodule-a/bundle1.tests/target/pomless.bundle.tests-1.0.1.jar"));
+		assertIsFile(new File(baseDir, "submodule-b/feature/target/pomless.feature-1.0.0-SNAPSHOT.jar"));
+	}
+
+	@Test
 	public void testPomlessStructuredBuildExtension() throws Exception {
-		Verifier verifier = getVerifier("extra/testpomless-structured", false);
+		Verifier verifier = getVerifier("extra/testpomless-structured", true);
 		verifier.executeGoals(asList("clean", "verify"));
 		verifier.verifyErrorFreeLog();
 		// sanity check pom-less if bundle, test bundle and feature have been built

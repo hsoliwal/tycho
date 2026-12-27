@@ -21,8 +21,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.apache.maven.it.VerificationException;
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.VerificationException;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
 import org.junit.jupiter.api.Test;
 
@@ -129,4 +129,10 @@ public class CompilerClasspathEntryTest extends AbstractTychoIntegrationTest {
 				"org.eclipse.osgi.services not found in dependencies: " + collect);
 	}
 
+	@Test
+	public void testIgnoreOptionalProblems() throws Exception {
+		Verifier verifier = getVerifier("compiler.ignoreWarnings", false, true);
+		verifier.executeGoal("compile");
+		verifier.verifyErrorFreeLog();
+	}
 }

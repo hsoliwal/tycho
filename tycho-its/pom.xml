@@ -93,6 +93,13 @@
 					<failIfNoTests>true</failIfNoTests>
 					<systemPropertyVariables>
 						<it.cliOptions>${it.cliOptions}</it.cliOptions>
+						<!-- the test servers run in this JVM, where Maven's SLF4J provider logs at info level: Jetty logs
+							every start and stop, the fake FTP server of P2RepositoryFtpHandlerTest every command, and the
+							test's own FTP command handlers warn with a stack trace for each file the client probes but
+							the repository doesn't have -->
+						<org.slf4j.simpleLogger.log.org.eclipse.jetty>warn</org.slf4j.simpleLogger.log.org.eclipse.jetty>
+						<org.slf4j.simpleLogger.log.org.mockftpserver>warn</org.slf4j.simpleLogger.log.org.mockftpserver>
+						<org.slf4j.simpleLogger.log.org.eclipse.tycho.test.p2Repository>error</org.slf4j.simpleLogger.log.org.eclipse.tycho.test.p2Repository>
 					</systemPropertyVariables>
 					<forkCount>${itest-forkcount}</forkCount>
 					<!-- the TestNG provider fragment (transitive dependency of tycho-surefire-plugin) registers
@@ -202,14 +209,21 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.apache.maven.shared</groupId>
-			<artifactId>maven-verifier</artifactId>
+			<groupId>org.apache.maven.executor</groupId>
+			<artifactId>maven-executor</artifactId>
+			<scope>test</scope>
 		</dependency>
 
 		<dependency>
 			<groupId>org.eclipse.platform</groupId>
 			<artifactId>org.eclipse.jface</artifactId>
-			<version>3.40.0</version>
+			<version>3.41.0</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.eclipse.jgit</groupId>
+			<artifactId>org.eclipse.jgit</artifactId>
+			<version>${jgit-version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Plugin;
@@ -107,7 +107,7 @@ public class PomlessTest extends AbstractTychoIntegrationTest {
 		// - tycho.pomless.parent is considered
 		// - explicit pom.xml is always preferred
 
-		Verifier verifier = getVerifier("pomless-model", false, true);
+		Verifier verifier = getVerifier("pomless-model", true, true);
 		verifier.executeGoals(List.of("clean", "package"));
 		verifier.verifyErrorFreeLog();
 

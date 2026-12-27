@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2023 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -27,8 +27,8 @@ import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 import java.util.regex.Pattern;
 
-import org.apache.maven.it.VerificationException;
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.VerificationException;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.io.DefaultModelReader;
 import org.apache.maven.model.io.DefaultModelWriter;
@@ -79,7 +79,7 @@ public class BaselineMojoTest extends AbstractTychoIntegrationTest {
 	 */
 	@Test
 	public void testUnchangedApi() throws Throwable {
-		buildBaselineProject(false, r -> {
+		buildBaselineProject(false, _ -> {
 		});
 	}
 
@@ -293,7 +293,7 @@ public class BaselineMojoTest extends AbstractTychoIntegrationTest {
 	}
 
 	private void addNoArgsVoidMethod(AbstractTypeDeclaration type, String name) {
-		addMethod(type, name, m -> {
+		addMethod(type, name, _ -> {
 		});
 	}
 

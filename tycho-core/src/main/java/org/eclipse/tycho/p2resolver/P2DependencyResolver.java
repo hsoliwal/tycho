@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2022 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -34,16 +34,14 @@ import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import javax.inject.Inject;
+import javax.inject.Named;
+
 import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.project.MavenProject;
-import org.codehaus.plexus.PlexusContainer;
-import org.codehaus.plexus.component.annotations.Component;
-import org.codehaus.plexus.component.annotations.Requirement;
 import org.codehaus.plexus.logging.Logger;
-import org.codehaus.plexus.personality.plexus.lifecycle.phase.Initializable;
-import org.codehaus.plexus.personality.plexus.lifecycle.phase.InitializationException;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.equinox.p2.metadata.IInstallableUnit;
 import org.eclipse.equinox.p2.metadata.IRequirement;
@@ -88,62 +86,53 @@ import org.eclipse.tycho.core.resolver.shared.PomDependencies;
 import org.eclipse.tycho.helper.PluginRealmHelper;
 import org.eclipse.tycho.p2.metadata.DependencyMetadataGenerator;
 import org.eclipse.tycho.p2.metadata.PublisherOptions;
-import org.eclipse.tycho.p2.repository.LocalRepositoryP2Indices;
 import org.eclipse.tycho.p2.target.facade.PomDependencyCollector;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformConfigurationStub;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformFactory;
 import org.eclipse.tycho.p2maven.repository.P2ArtifactRepositoryLayout;
-import org.eclipse.tycho.repository.registry.facade.ReactorRepositoryManager;
 import org.eclipse.tycho.resolver.P2MetadataProvider;
 import org.eclipse.tycho.targetplatform.TargetDefinitionFile;
 import org.eclipse.tycho.targetplatform.TargetPlatformArtifactResolver;
 import org.eclipse.tycho.targetplatform.TargetResolveException;
 
-@Component(role = DependencyResolver.class, hint = P2DependencyResolver.ROLE_HINT, instantiationStrategy = "per-lookup")
-public class P2DependencyResolver implements DependencyResolver, Initializable {
+@Named(P2DependencyResolver.ROLE_HINT)
+// Intentionally not a singleton
+public class P2DependencyResolver implements DependencyResolver {
 
     public static final String ROLE_HINT = "p2";
 
-    @Requirement
+    @Inject
     private BundleReader bundleReader;
 
-    @Requirement
+    @Inject
     private TychoProjectManager projectManager;
 
-    @Requirement
-    private PlexusContainer plexus;
-
-    @Requirement
+    @Inject
     private PluginRealmHelper pluginRealmHelper;
 
-    @Requirement
+    @Inject
     private LegacySupport context;
 
-    @Requirement
+    @Inject
     private P2ResolverFactory resolverFactory;
 
-    @Requirement(hint = DependencyMetadataGenerator.DEPENDENCY_ONLY)
+    @Inject
+    @Named(DependencyMetadataGenerator.DEPENDENCY_ONLY)
     private DependencyMetadataGenerator generator;
 
-    @Requirement
-    private ReactorRepositoryManager reactorRepositoryManager;
-
-    @Requirement
-    private LocalRepositoryP2Indices p2index;
-
-    @Requirement
+    @Inject
     private BuildPropertiesParser buildPropertiesParser;
 
-    @Requirement
+    @Inject
     private PomUnits pomUnits;
 
-    @Requirement
+    @Inject
     private MavenDependenciesResolver dependenciesResolver;
 
-    @Requirement
+    @Inject
     private TargetPlatformFactory tpFactory;
 
-    @Requirement
+    @Inject
     private Logger logger;
 
     @Override
@@ -251,7 +240,7 @@ public class P2DependencyResolver implements DependencyResolver, Initializable {
         Map<DependencyMetadataType, Set<IInstallableUnit>> typeMap = new TreeMap<>();
         for (IDependencyMetadata value : dependencyMetadata) {
             for (DependencyMetadataType type : DependencyMetadataType.values()) {
-                typeMap.computeIfAbsent(type, t -> new LinkedHashSet<>()).addAll(value.getDependencyMetadata(type));
+                typeMap.computeIfAbsent(type, _ -> new LinkedHashSet<>()).addAll(value.getDependencyMetadata(type));
             }
         }
         return new DefaultReactorProject(project) {
@@ -415,10 +404,6 @@ public class P2DependencyResolver implements DependencyResolver, Initializable {
     }
 
     @Override
-    public void initialize() throws InitializationException {
-    }
-
-    @Override
     public void injectDependenciesIntoMavenModel(MavenProject project, TychoProject projectType,
             DependencyArtifacts dependencyArtifacts, DependencyArtifacts testDependencyArtifacts, Logger logger) {
         Function<ArtifactDescriptor, MavenDependencyDescriptor> descriptorMapping;
@@ -431,8 +416,7 @@ public class P2DependencyResolver implements DependencyResolver, Initializable {
             descriptorMapping = null;
         }
         MavenDependencyInjector.injectMavenDependencies(project, dependencyArtifacts, testDependencyArtifacts,
-                bundleReader, descriptorMapping, logger,
-                buildPropertiesParser, configuration);
+                bundleReader, descriptorMapping, logger, buildPropertiesParser, configuration);
     }
 
     private MavenDependencyDescriptor resolveDescriptorWithValidation(MavenProject project, Logger logger,

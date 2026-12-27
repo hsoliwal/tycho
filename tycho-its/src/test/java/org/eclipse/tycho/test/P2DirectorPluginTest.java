@@ -9,8 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import org.apache.maven.it.VerificationException;
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.VerificationException;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.TargetEnvironment;
 import org.junit.jupiter.api.Test;
 
@@ -100,7 +100,7 @@ public class P2DirectorPluginTest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testP2CacheIsDeleted() throws Exception {
-		Verifier verifier = getVerifier("product.deleteP2Cache", false);
+		Verifier verifier = getVerifier("product.deleteP2Cache", true);
 		verifier.executeGoal("package");
 		verifier.verifyErrorFreeLog();
 
@@ -125,7 +125,7 @@ public class P2DirectorPluginTest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testP2CacheIsKeptByDefault() throws Exception {
-		Verifier verifier = getVerifier("product.keepP2Cache", false);
+		Verifier verifier = getVerifier("product.keepP2Cache", true);
 		verifier.executeGoal("package");
 		verifier.verifyErrorFreeLog();
 

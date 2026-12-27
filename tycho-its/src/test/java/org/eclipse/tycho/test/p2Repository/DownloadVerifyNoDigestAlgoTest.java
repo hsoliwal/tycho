@@ -10,14 +10,14 @@
 
 package org.eclipse.tycho.test.p2Repository;
 
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
 import org.junit.jupiter.api.Test;
 
 public class DownloadVerifyNoDigestAlgoTest extends AbstractTychoIntegrationTest {
     @Test
     public void test() throws Exception {
-        Verifier verifier = getVerifier("p2Repository.downloadVerifyNoDigestAlgo", false);
+        Verifier verifier = getVerifier("p2Repository.downloadVerifyNoDigestAlgo", true);
         verifier.executeGoal("verify");
         verifier.verifyErrorFreeLog();
         verifyTextNotInLog(verifier, "No digest algorithm is available to verify download");
