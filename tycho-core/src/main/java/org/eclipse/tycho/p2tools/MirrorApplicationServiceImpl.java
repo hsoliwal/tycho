@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -36,9 +37,11 @@ import java.util.TreeSet;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
+
 import org.apache.commons.io.FileUtils;
-import org.codehaus.plexus.component.annotations.Component;
-import org.codehaus.plexus.component.annotations.Requirement;
 import org.codehaus.plexus.logging.Logger;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IStatus;
@@ -85,17 +88,18 @@ import org.eclipse.tycho.p2.tools.mirroring.facade.MirrorOptions;
 import org.eclipse.tycho.p2tools.copiedfromp2.RecreateRepositoryApplication;
 import org.eclipse.tycho.p2tools.copiedfromp2.RepositoryDescriptor;
 
-@Component(role = MirrorApplicationService.class)
+@Named
+@Singleton
 public class MirrorApplicationServiceImpl implements MirrorApplicationService {
 
     private static final String P2_INDEX_FILE = "p2.index";
 
     private static final String MIRROR_FAILURE_MESSAGE = "Mirroring failed";
 
-    @Requirement
+    @Inject
     Logger logger;
 
-    @Requirement
+    @Inject
     IProvisioningAgent agent;
 
     @Override
@@ -394,7 +398,7 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
     }
 
     @Override
-    public void addMavenMappingRules(File repository, URI[] mavenRepositories) throws FacadeException {
+    public void addMavenMappingRules(File repository, Map<URI, URI> mavenRepositories) throws FacadeException {
         SimpleArtifactRepositoryFactory repoFactory = new SimpleArtifactRepositoryFactory();
         SimpleArtifactRepository repo = null;
         try {
@@ -410,22 +414,30 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
         for (String[] rule : repo.getRules()) {
             rules.add(new MappingRule(rule[0], rule[1]));
         }
+        // repositories that could not be reached are not asked again for further artifacts
+        Set<URI> unreachable = new HashSet<>();
         for (IArtifactDescriptor artifact : repo.getDescriptors()) {
             GAV gav = RepositoryLayoutHelper.getGAV(artifact.getProperties());
             String mavenClassifier = RepositoryLayoutHelper.getClassifier(artifact.getProperties());
             String mavenExtension = RepositoryLayoutHelper.getType(artifact.getProperties());
             // should care about classifier, extension and other
             if (gav != null && !gav.getVersion().endsWith("-SNAPSHOT")) {
-                for (URI mavenRepo : mavenRepositories) {
+                for (Map.Entry<URI, URI> entry : mavenRepositories.entrySet()) {
+                    URI mavenRepo = entry.getKey();
                     IArtifactKey artifactKey = artifact.getArtifactKey();
-                    URI mavenArtifactURI = URI.create(mavenRepo.toString() + '/'
-                            + RepositoryLayoutHelper.getRelativePath(gav, mavenClassifier, mavenExtension));
+                    String relativePath = RepositoryLayoutHelper.getRelativePath(gav, mavenClassifier, mavenExtension);
+                    URI mavenArtifactURI = URI.create(mavenRepo.toString() + '/' + relativePath);
+                    URI checkURI = URI.create(entry.getValue().toString() + '/' + relativePath);
+                    if (unreachable.contains(entry.getValue())) {
+                        continue;
+                    }
                     try {
-                        URLConnection connection = mavenArtifactURI.toURL().openConnection();
+                        URLConnection connection = checkURI.toURL().openConnection();
                         if (connection instanceof HttpURLConnection httpConnection) {
                             int responseCode = httpConnection.getResponseCode();
                             if (responseCode != HttpURLConnection.HTTP_OK) {
-                                logger.debug(artifactKey.toString() + '/' + gav + " not found in " + mavenRepo);
+                                logger.debug(artifactKey.toString() + '/' + gav + " not found in " + mavenRepo
+                                        + " (checked " + checkURI + ": " + responseCode + ")");
                                 continue;
                             }
                         }
@@ -441,7 +453,11 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
                         logger.info(artifactKey + " remapped to " + mavenArtifactURI);
                         break;
                     } catch (IOException ex) {
-                        throw new FacadeException(ex);
+                        // e.g. an original repository behind a mirror that is not reachable from
+                        // here: the artifact then just stays in the p2 repository
+                        unreachable.add(entry.getValue());
+                        logger.warn("Can't check artifacts in " + entry.getValue() + ", they are not remapped to "
+                                + mavenRepo + ": " + ex);
                     }
                 }
             }
@@ -490,7 +506,7 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
                 toMirror.addAll(unit.getArtifacts());
             }
         }, null));
-        multiStatus.add(destinationArtifactRepository.executeBatch(monitor -> {
+        multiStatus.add(destinationArtifactRepository.executeBatch(_ -> {
             Mirroring mirroring = new Mirroring(sourceArtifactRepository, destinationArtifactRepository, true);
             mirroring.setCompare(false);
             mirroring.setValidate(false);

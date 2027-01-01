@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2022 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -222,7 +222,7 @@ public class TychoMavenLifecycleParticipant extends AbstractMavenLifecyclePartic
                 // want to reuse the factory multiple times but make sure the
                 // equinox framework is fully recreated
                 if (factory instanceof org.codehaus.plexus.personality.plexus.lifecycle.phase.Disposable disposable) {
-                    disposable.dispose();
+                    disposable.dispose(); //TODO: How to do that with JSR330 annotations? Scan all methods?
                 }
             } catch (ComponentLookupException e) {
                 throw new MavenExecutionException(e.getMessage(), e);
@@ -269,7 +269,7 @@ public class TychoMavenLifecycleParticipant extends AbstractMavenLifecyclePartic
         };
 
         int degreeOfConcurrency = request.getDegreeOfConcurrency();
-        Predicate<MavenProject> takeWhile = Predicate.not(p -> failFast && !resolutionErrors.isEmpty());
+        Predicate<MavenProject> takeWhile = Predicate.not(_ -> failFast && !resolutionErrors.isEmpty());
         if (degreeOfConcurrency > 1) {
             ForkJoinPool executor = new ForkJoinPool(degreeOfConcurrency);
             ForkJoinTask<?> future = executor

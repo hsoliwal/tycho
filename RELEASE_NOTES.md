@@ -6,6 +6,12 @@ If you are reading this in the browser, then you can quickly jump to specific ve
 
 ## 6.0.0 (under development)
 
+### UI test harness no longer requires the IDE application bundle when a custom application is configured
+
+Previously `tycho-surefire-plugin` always added a requirement on the `org.eclipse.ui.ide.application` bundle to the test runtime when `useUIHarness` was enabled, even if a custom `application` was configured.
+This made it impossible to run UI tests against RCP applications whose target platform does not contain the Eclipse IDE bundles.
+The `org.eclipse.ui.ide.application` bundle is now only required if no `application` is configured and the default application `org.eclipse.ui.ide.workbench` is used, otherwise only `org.eclipse.ui.workbench` is required.
+
 ### Java 25 required to run Tycho build
 
 Tycho now requires to run with Java 25, in line with the Eclipse Platform requiring Java 25 starting with the 2026-12 release.
@@ -142,6 +148,23 @@ category into the destination repository, under which all category IUs from the 
 repositories are grouped. This is useful when mirroring several independent repositories (e.g. multiple
 tools) into a single site, so users see one combined entry instead of many unrelated top-level categories
 in the "Install New Software" dialog.
+
+### New `jgit.additionalPaths` option for the jgit build timestamp provider
+
+The `jgit` build timestamp provider only considers the history of the project folder, so a bundle whose content is
+generated from sources elsewhere in the repository (e.g. web resources built by the `frontend-maven-plugin`) kept its
+qualifier when only those sources changed. Such paths can now be listed in `jgit.additionalPaths` of the
+`tycho-packaging-plugin`, one per line. The qualifier then also follows the last commit in these paths, and uncommitted
+changes in them are handled per `jgit.dirtyWorkingTree` like those in the project folder. The `jgit.ignore` patterns
+apply to these paths as well; patterns with a `/` at the start or in the middle (e.g. `/docs` or `web/dist`) are
+matched from the repository root, not the project folder. Relative `jgit.additionalPaths` entries are resolved against
+the project folder, so configure the option in the project that needs it. Paths inside submodules are not supported.
+
+```xml
+<configuration>
+    <jgit.additionalPaths>../../web-sources</jgit.additionalPaths>
+</configuration>
+```
 
 ### Surefire 3.6.0: JUnit 4 and TestNG tests are executed via the JUnit Platform
 

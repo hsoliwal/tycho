@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2022 SAP SE and others.
+ * Copyright (c) 2010, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -31,10 +31,11 @@ import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import javax.inject.Inject;
+
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -87,22 +88,22 @@ public final class MaterializeProductsMojo extends AbstractProductMojo {
     @Parameter
     private String EEProfiles;
 
-    @Component
+    @Parameter(defaultValue = "${mojoExecution}", readonly = true)
     private MojoExecution execution;
 
-    @Component
+    @Inject
     private RepositoryReferenceTool repositoryReferenceTool;
 
-    @Component
+    @Inject
     private StandaloneDirectorRuntimeFactory standaloneDirectorFactory;
 
-    @Component
+    @Inject
     private ToolchainManager toolchainManager;
 
-    @Component
+    @Inject
     private Logger logger;
 
-    @Component
+    @Inject
     DirectorRuntime director;
 
     /**
@@ -370,6 +371,10 @@ public final class MaterializeProductsMojo extends AbstractProductMojo {
 
     private RepositoryReferences getTargetPlatformRepositories() throws MojoExecutionException, MojoFailureException {
         int flags = RepositoryReferenceTool.REPOSITORIES_INCLUDE_CURRENT_MODULE;
+        if (!installSources) {
+            // the director fetches source bundles a product does include from the target platform on demand
+            flags |= RepositoryReferenceTool.REPOSITORIES_SKIP_SOURCE_BUNDLE_DOWNLOAD;
+        }
         return repositoryReferenceTool.getVisibleRepositories(getProject(), getSession(), flags);
     }
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020 Christoph Läubrich and others.
+ * Copyright (c) 2020, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -12,7 +12,7 @@
  *******************************************************************************/
 package org.eclipse.tycho.test.sourceBundle;
 
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +22,6 @@ public class AutoGenerateSourceArtifactsTest extends AbstractTychoIntegrationTes
     public void testSourceGeneration() throws Exception {
         Verifier verifier = getVerifier("/automaticSourceGeneration", false, true);
         verifier.executeGoal("package");
-        verifier.displayStreamBuffers();
         verifier.verifyErrorFreeLog();
     }
 }

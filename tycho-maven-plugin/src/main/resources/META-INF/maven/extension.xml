@@ -24,8 +24,8 @@
     <exportedPackage>org.eclipse.equinox.p2.repository.metadata</exportedPackage>
     <exportedPackage>org.eclipse.equinox.internal.p2.metadata</exportedPackage>
     <exportedPackage>org.eclipse.equinox.internal.p2.publisher.eclipse</exportedPackage>
-    <!-- <exportedPackage>org.eclipse.core.runtime</exportedPackage>
-    <exportedPackage>org.eclipse.core.resources</exportedPackage>  -->
+    <exportedPackage>org.eclipse.core.runtime</exportedPackage>
+    <!-- <exportedPackage>org.eclipse.core.resources</exportedPackage>  -->
     <!-- other  -->
     <exportedPackage>eu.maveniverse.domtrip</exportedPackage>
     <!--  bnd -->
@@ -177,6 +177,7 @@
     <exportedArtifact>org.eclipse.tycho:tycho-metadata-model</exportedArtifact>
     <exportedArtifact>org.eclipse.tycho:org.eclipse.tycho.core.shared</exportedArtifact>
     <exportedArtifact>org.eclipse.tycho:tycho-core</exportedArtifact>
+    <exportedArtifact>org.eclipse.tycho:p2-maven-plugin</exportedArtifact>
     <exportedArtifact>org.eclipse.tycho:org.eclipse.tycho.p2.resolver.shared</exportedArtifact>
     <exportedArtifact>org.eclipse.tycho:org.eclipse.tycho.p2.tools.shared</exportedArtifact>
     <exportedArtifact>org.eclipse.tycho:tycho-p2-facade</exportedArtifact>

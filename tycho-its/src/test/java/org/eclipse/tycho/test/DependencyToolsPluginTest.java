@@ -12,7 +12,7 @@
  *******************************************************************************/
 package org.eclipse.tycho.test;
 
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.version.TychoVersion;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +20,7 @@ public class DependencyToolsPluginTest extends AbstractTychoIntegrationTest {
 
     @Test
     public void testUsage() throws Exception {
-        Verifier verifier = getVerifier("dependency-tools.usage", false, true);
+        Verifier verifier = getVerifier("dependency-tools.usage", true, true);
         // First build the project to ensure dependencies are resolved
         verifier.executeGoal("verify");
         verifier.verifyErrorFreeLog();

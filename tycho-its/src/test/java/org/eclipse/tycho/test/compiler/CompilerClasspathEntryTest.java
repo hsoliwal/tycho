@@ -21,8 +21,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.apache.maven.it.VerificationException;
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.VerificationException;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
 import org.junit.jupiter.api.Test;
 
@@ -100,6 +100,16 @@ public class CompilerClasspathEntryTest extends AbstractTychoIntegrationTest {
 	}
 
 	@Test
+	public void testComponentPropertyTypeFromReactorBundle() throws Exception {
+		Verifier verifier = getVerifier("tycho-ds-reactor-property-type", true, true);
+		verifier.executeGoals(List.of("clean", "verify"));
+		verifier.verifyErrorFreeLog();
+		Path generated = Path.of(verifier.getBasedir(), "plugin.b/target/classes/OSGI-INF/foo.b.FlavoredComponent.xml");
+		assertTrue(Files.isRegularFile(generated));
+		assertTrue(Files.readString(generated).contains("name=\"flavor\""));
+	}
+
+	@Test
 	public void testOSGiAnnotations() throws Exception {
 		Verifier verifier = getVerifier("compiler.annotations", false, true);
 		verifier.executeGoal("verify");
@@ -129,4 +139,10 @@ public class CompilerClasspathEntryTest extends AbstractTychoIntegrationTest {
 				"org.eclipse.osgi.services not found in dependencies: " + collect);
 	}
 
+	@Test
+	public void testIgnoreOptionalProblems() throws Exception {
+		Verifier verifier = getVerifier("compiler.ignoreWarnings", false, true);
+		verifier.executeGoal("compile");
+		verifier.verifyErrorFreeLog();
+	}
 }

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021 IBM Corporation and others.
+ * Copyright (c) 2021, 2026 IBM Corporation and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.File;
 import java.util.List;
 
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
 import org.eclipse.tycho.test.util.P2RepositoryTool;
 import org.junit.jupiter.api.BeforeAll;
@@ -37,10 +37,11 @@ public class Java17ResolutionTest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testProductBuildForJava17() throws Exception {
-		// a p2 repository that contains a product for Java 16
+		// a p2 repository that contains a product for Java 17
 		P2RepositoryTool productRepo = P2RepositoryTool.forEclipseRepositoryModule(new File(buildResult, "repository"));
 		List<String> jreUnitVersions = productRepo.getUnitVersions("a.jre.javase");
-		// we expect java 17
+		// Tycho knows Java 11+ profiles only from the JDKs in the Maven toolchains and the
+		// running JVM, so this needs a JDK 17 toolchain (as on CI) unless the build runs on 17
 		assertTrue(jreUnitVersions.contains("17.0.0"), jreUnitVersions.toString());
 	}
 

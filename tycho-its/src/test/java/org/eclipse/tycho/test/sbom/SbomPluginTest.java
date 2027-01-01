@@ -18,8 +18,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import org.apache.maven.it.VerificationException;
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.VerificationException;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
 import org.eclipse.tycho.test.util.EnvironmentUtil;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ public class SbomPluginTest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testBuildWithProfile() throws Exception {
-		Verifier verifier = getVerifier("sbom-simple-product", false);
+		Verifier verifier = getVerifier("sbom-simple-product", true);
 		verifier.addCliOption("-Psbom-generation");
 		verifier.executeGoals(List.of("clean", "verify"));
 		verifier.verifyErrorFreeLog();

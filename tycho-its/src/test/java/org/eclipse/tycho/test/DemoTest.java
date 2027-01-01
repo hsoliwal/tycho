@@ -33,8 +33,8 @@ import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
-import org.apache.maven.it.VerificationException;
-import org.apache.maven.it.Verifier;
+import org.eclipse.tycho.test.verifier.VerificationException;
+import org.eclipse.tycho.test.verifier.Verifier;
 import org.eclipse.equinox.p2.publisher.eclipse.BundlesAction;
 import org.eclipse.osgi.service.resolver.BundleDescription;
 import org.junit.jupiter.api.Disabled;
@@ -219,6 +219,13 @@ public class DemoTest extends AbstractTychoIntegrationTest {
 	@Test
 	public void testOsgiMavenRepositoryDemo() throws Exception {
 		runDemo("osgi-repository", "deploy", "-DaltDeploymentRepository=snapshot-repo::default::file:maven-repository");
+	}
+
+	@Test
+	public void testTargetPlatformDemo() throws Exception {
+		Verifier verifier = runDemo("target-platform");
+		// all project_loc variants must be resolved, otherwise the target is incomplete
+		verifyTextNotInLog(verifier, "Cannot resolve ${project_loc");
 	}
 
 	protected Verifier runDemo(String test, String... xargs) throws Exception {
